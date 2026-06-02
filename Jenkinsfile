@@ -27,7 +27,7 @@ pipeline {
     
     post {
         always {
-            echo 'Cleaning up the workspace...'
+            echo 'Testing on Feature branch ...'
         }
         success {
             echo 'Pipeline completed successfully!'
