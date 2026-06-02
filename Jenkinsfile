@@ -1,39 +1,34 @@
 pipeline {
-    agent any 
+    agent any // The default fallback agent
 
     stages {
         stage('Fetch Code') {
             steps {
-                echo 'Pulling the latest code from GitHub...'
+                echo 'Pulling code...'
             }
         }
-        stage('Build') {
+        
+        stage('Verify Python Version') {
+            // Jenkins will automatically pull this official Python image from Docker Hub
+            agent {
+                docker { image 'python:3.11-slim' }
+            }
             steps {
-                echo 'Compiling the application code...'
-                // This is where you would run 'mvn clean package' or 'npm run build'
+                echo 'This stage is running INSIDE a Python Docker container!'
+                // This will print the version inside the container, proving it works
+                sh 'python3 --version' 
             }
         }
-        stage('Test') {
+
+        stage('Verify Node Version') {
+            // A completely different container for a different tool!
+            agent {
+                docker { image 'node:20-alpine' }
+            }
             steps {
-                echo 'Running unit tests and security scans...'
+                echo 'This stage is running INSIDE a Node.js Docker container!'
+                sh 'node --version'
             }
-        }
-        stage('Deploy') {
-            steps {
-                echo 'Deploying application to the staging environment...'
-            }
-        }
-    }
-    
-    post {
-        always {
-            echo 'Testing on Feature branch ...'
-        }
-        success {
-            echo 'Pipeline completed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed. Sending alert notification.'
         }
     }
 }
